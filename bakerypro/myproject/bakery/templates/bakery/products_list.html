@@ -1,0 +1,93 @@
+{% extends 'bakery/base.html' %}
+
+{% block title %}Products - Bakery Management System{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-section">
+        <h1>🍪 Products Management</h1>
+        <p class="page-subtitle">Manage your bakery products inventory</p>
+    </div>
+    <a href="{% url 'add_product' %}" class="btn-primary btn-lg">+ Add New Product</a>
+</div>
+
+<div class="breadcrumb">
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <span>/</span>
+    <span>Products</span>
+</div>
+
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon">🍪</div>
+        <div class="stat-content">
+            <div class="stat-value">{{ total_products }}</div>
+            <div class="stat-label">Total Products</div>
+        </div>
+    </div>
+</div>
+
+{% if products %}
+    <div class="products-section">
+        <div class="section-header">
+            <h2>Product Inventory</h2>
+            <div class="view-controls">
+                <span class="product-count">Showing {{ products|length }} product(s)</span>
+            </div>
+        </div>
+        <div class="products-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    <div class="product-header">
+                        <div class="product-title">
+                            <h3>{{ product.name }}</h3>
+                            <span class="product-category">{{ product.get_category_display }}</span>
+                        </div>
+                    </div>
+                    <div class="product-body">
+                        {% if product.description %}
+                        <p class="product-description">
+                            {{ product.description|truncatewords:15 }}
+                        </p>
+                        {% endif %}
+                        
+                        <div class="product-price">₹{{ product.price }}</div>
+                        
+                        <div class="product-info">
+                            <div class="info-item">
+                                <span class="info-label">Stock Level:</span>
+                                <span class="product-quantity {% if product.quantity < 5 %}low{% elif product.quantity < 10 %}medium{% else %}high{% endif %}">
+                                    {{ product.quantity }} units
+                                </span>
+                            </div>
+                            
+                            <div class="info-item">
+                                <span class="info-label">Added:</span>
+                                <span class="info-value">{{ product.created_at|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="product-actions">
+                            <a href="{% url 'product_detail' product.id %}" class="btn-action btn-view">👁️ View</a>
+                            <a href="{% url 'edit_product' product.id %}" class="btn-action btn-edit">✏️ Edit</a>
+                            <a href="{% url 'delete_product' product.id %}" class="btn-action btn-delete">🗑️ Delete</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h2>No Products Found</h2>
+        <p>You haven't added any products yet. Start by creating your first product!</p>
+        <a href="{% url 'add_product' %}" class="btn-primary btn-lg">+ Create First Product</a>
+    </div>
+{% endif %}
+{% endblock %}

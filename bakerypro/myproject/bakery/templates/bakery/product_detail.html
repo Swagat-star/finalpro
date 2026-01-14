@@ -1,0 +1,74 @@
+{% extends 'bakery/base.html' %}
+
+{% block title %}{{ product.name }} - Bakery Management System{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-header">
+        <h1>{{ product.name }}</h1>
+        <a href="{% url 'products_list' %}" class="back-link">← Back to Products</a>
+    </div>
+    
+    <div class="detail-card">
+        <div class="detail-row">
+            <div class="detail-label">Product Name</div>
+            <div class="detail-value">{{ product.name }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Category</div>
+            <div class="detail-value">
+                <span class="badge badge-category">{{ product.get_category_display }}</span>
+            </div>
+        </div>
+        
+        {% if product.description %}
+        <div class="detail-row">
+            <div class="detail-label">Description</div>
+            <div class="detail-value">{{ product.description }}</div>
+        </div>
+        {% endif %}
+        
+        <div class="detail-row">
+            <div class="detail-label">Price</div>
+            <div class="detail-value">
+                <div class="price-display">₹{{ product.price }}</div>
+            </div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Quantity in Stock</div>
+            <div class="detail-value">
+                {% if product.quantity > 10 %}
+                    <div class="quantity-status in-stock">{{ product.quantity }} units - In Stock</div>
+                {% elif product.quantity > 0 %}
+                    <div class="quantity-status low-stock">{{ product.quantity }} units - Low Stock</div>
+                {% else %}
+                    <div class="quantity-status out-stock">Out of Stock</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Created Date</div>
+            <div class="detail-value">{{ product.created_at|date:"F d, Y \a\t H:i" }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Last Updated</div>
+            <div class="detail-value">{{ product.updated_at|date:"F d, Y \a\t H:i" }}</div>
+        </div>
+        
+        <div class="button-group">
+            <a href="{% url 'edit_product' product.id %}" class="btn btn-primary">Edit Product</a>
+            <a href="{% url 'delete_product' product.id %}" class="btn btn-danger">Delete Product</a>
+            <a href="{% url 'products_list' %}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

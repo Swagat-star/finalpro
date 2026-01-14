@@ -1,0 +1,97 @@
+{% extends 'bakery/base.html' %}
+
+{% block title %}{{ order.order_number }} - Bakery Management System{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-header">
+        <h1>{{ order.order_number }}</h1>
+        <a href="{% url 'orders_list' %}" class="back-link">← Back to Orders</a>
+    </div>
+    
+    <div class="detail-cards">
+        <!-- Customer Information -->
+        <div class="detail-card">
+            <h3>👤 Customer Information</h3>
+            <div class="detail-row">
+                <span class="detail-label">Name:</span>
+                <span class="detail-value">{{ order.customer_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Email:</span>
+                <span class="detail-value">{{ order.customer_email }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Phone:</span>
+                <span class="detail-value">{{ order.customer_phone|default:"Not provided" }}</span>
+            </div>
+        </div>
+        
+        <!-- Order Information -->
+        <div class="detail-card">
+            <h3>📋 Order Information</h3>
+            <div class="detail-row">
+                <span class="detail-label">Order Number:</span>
+                <span class="detail-value">{{ order.order_number }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span class="detail-value">
+                    <span class="status-badge status-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </span>
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Order Date:</span>
+                <span class="detail-value">{{ order.created_at|date:"M d, Y \a\t H:i" }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Last Updated:</span>
+                <span class="detail-value">{{ order.updated_at|date:"M d, Y \a\t H:i" }}</span>
+            </div>
+        </div>
+        
+        <!-- Product Information -->
+        <div class="detail-card">
+            <h3>🍰 Product Information</h3>
+            <div class="detail-row">
+                <span class="detail-label">Product:</span>
+                <span class="detail-value">{{ order.product.name|default:"No Product" }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Quantity:</span>
+                <span class="detail-value">{{ order.quantity }} units</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Price Per Unit:</span>
+                <span class="detail-value">₹{{ order.product.price|default:"N/A" }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Total Price:</span>
+                <span class="detail-value price-highlight">₹{{ order.total_price }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notes Section -->
+    {% if order.notes %}
+    <div class="notes-section">
+        <h3>📝 Notes</h3>
+        <div class="notes-content">{{ order.notes }}</div>
+    </div>
+    {% endif %}
+    
+    <!-- Action Buttons -->
+    <div class="button-group">
+        <a href="{% url 'edit_order' order.id %}" class="btn btn-primary">Edit Order</a>
+        <a href="{% url 'delete_order' order.id %}" class="btn btn-danger">Delete Order</a>
+        <a href="{% url 'orders_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'bakery/base.html' %}
+
+{% block title %}Orders - Bakery Management System{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-section">
+        <h1>📦 Orders Management</h1>
+        <p class="page-subtitle">Track and manage all customer orders</p>
+    </div>
+    <a href="{% url 'add_order' %}" class="btn-primary btn-lg">+ Create New Order</a>
+</div>
+
+<div class="breadcrumb">
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <span>/</span>
+    <span>Orders</span>
+</div>
+
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-content">
+            <div class="stat-value">{{ total_orders }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+    </div>
+</div>
+
+{% if orders %}
+    <div class="orders-section">
+        <div class="section-header">
+            <h2>Order List</h2>
+            <div class="view-controls">
+                <span class="order-count">Showing {{ orders|length }} order(s)</span>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th class="col-order">Order #</th>
+                        <th class="col-customer">Customer</th>
+                        <th class="col-product">Product</th>
+                        <th class="col-qty">Quantity</th>
+                        <th class="col-price">Total Price</th>
+                        <th class="col-status">Status</th>
+                        <th class="col-date">Order Date</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr class="order-row order-status-{{ order.status }}">
+                            <td class="col-order">
+                                <span class="order-number">{{ order.order_number }}</span>
+                            </td>
+                            <td class="col-customer">
+                                <div class="customer-info">
+                                    <span class="customer-name">{{ order.customer_name }}</span>
+                                </div>
+                            </td>
+                            <td class="col-product">
+                                <span class="product-name">{{ order.product.name|default:"—" }}</span>
+                            </td>
+                            <td class="col-qty">
+                                <span class="quantity-badge">{{ order.quantity }}</span>
+                            </td>
+                            <td class="col-price">
+                                <span class="price-value">₹{{ order.total_price }}</span>
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="col-date">
+                                <span class="date-value">{{ order.created_at|date:"M d, Y" }}</span>
+                            </td>
+                            <td class="col-actions">
+                                <div class="action-buttons">
+                                    <a href="{% url 'order_detail' order.id %}" class="btn-action btn-view" title="View Details">👁️</a>
+                                    <a href="{% url 'edit_order' order.id %}" class="btn-action btn-edit" title="Edit Order">✏️</a>
+                                    <a href="{% url 'delete_order' order.id %}" class="btn-action btn-delete" title="Delete Order">🗑️</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h2>No Orders Found</h2>
+        <p>You haven't created any orders yet. Start by creating your first order!</p>
+        <a href="{% url 'add_order' %}" class="btn-primary btn-lg">+ Create First Order</a>
+    </div>
+{% endif %}
+{% endblock %}

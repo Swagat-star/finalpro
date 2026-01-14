@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bakery Management System{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="wrapper">
+        {% block navbar %}
+        <nav class="navbar">
+            <div class="navbar-container">
+                <div class="navbar-brand">
+                    <h1>🍰 Bakery Management</h1>
+                </div>
+                <button class="navbar-toggle" id="navbarToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="navbar-menu" id="navbarMenu">
+                    <div class="navbar-nav">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="nav-link">📊 Dashboard</a>
+                            <a href="{% url 'products_list' %}" class="nav-link">🍪 Products</a>
+                            <a href="{% url 'orders_list' %}" class="nav-link">📦 Orders</a>
+                        {% endif %}
+                    </div>
+                    <div class="navbar-right">
+                        {% if user.is_authenticated %}
+                            <span class="user-welcome">Welcome, <strong>{{ user.first_name|default:user.username }}</strong></span>
+                            <form method="POST" action="{% url 'logout' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="nav-logout">Logout</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="nav-link">Login</a>
+                            <a href="{% url 'register' %}" class="nav-link">Register</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+        {% endblock %}
+        
+        <div class="main-container">
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        <span class="message-close" onclick="this.parentElement.style.display='none';">&times;</span>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="content">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('navbarToggle').addEventListener('click', function() {
+            document.getElementById('navbarMenu').classList.toggle('active');
+        });
+    </script>
+</body>
+</html>
